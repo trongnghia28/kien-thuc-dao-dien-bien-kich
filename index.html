@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Học Ngôn Ngữ Điện Ảnh — Interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg: #050810;
+  --bg-2: #0f1623;
+  --bg-3: #1a2235;
+  --accent: #3b82f6;
+  --accent-2: #1d4ed8;
+  --accent-glow: #60a5fa;
+  --text: #f5f7fa;
+  --text-dim: #94a3b8;
+  --success: #4ade80;
+  --error: #f87171;
+  --border: #1e293b;
+}
+html { scroll-behavior:smooth; }
+body {
+  font-family:'Inter', system-ui, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+.display { font-family:'Bebas Neue', sans-serif; letter-spacing:0.02em; }
+
+/* Navigation */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(5,8,16,0.85);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:14px 28px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.nav-brand { font-family:'Bebas Neue', sans-serif; font-size:24px; color:var(--accent-glow); letter-spacing:0.05em; }
+.nav-links { display:flex; gap:24px; }
+.nav-links a { color:var(--text-dim); text-decoration:none; font-size:14px; transition:color 0.2s; }
+.nav-links a:hover { color:var(--accent-glow); }
+.score-badge {
+  background:linear-gradient(135deg, var(--accent-glow), var(--accent-2));
+  color:#fff; padding:6px 14px; border-radius:20px; font-weight:700; font-size:13px;
+}
+
+/* Hero */
+.hero {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:120px 24px 60px;
+  background: radial-gradient(ellipse at top, rgba(59,130,246,0.18), transparent 60%),
+              radial-gradient(ellipse at bottom, rgba(29,78,216,0.12), transparent 60%),
+              var(--bg);
+  position:relative; overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(96,165,250,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96,165,250,0.05) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+}
+.hero-content { max-width:900px; text-align:center; position:relative; z-index:1; }
+.hero-tag {
+  display:inline-block; padding:6px 16px; background:rgba(59,130,246,0.12);
+  border:1px solid rgba(96,165,250,0.35); border-radius:20px; color:var(--accent-glow);
+  font-size:12px; font-weight:600; letter-spacing:0.1em; margin-bottom:24px; text-transform:uppercase;
+}
+.hero h1 {
+  font-family:'Bebas Neue', sans-serif; font-size:clamp(48px, 9vw, 110px);
+  line-height:0.95; letter-spacing:0.02em; margin-bottom:24px;
+  background:linear-gradient(135deg, #fff 0%, var(--accent-glow) 50%, var(--accent-2) 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero p { font-size:clamp(16px, 2vw, 20px); color:var(--text-dim); max-width:680px; margin:0 auto 40px; }
+.hero-stats { display:flex; gap:40px; justify-content:center; flex-wrap:wrap; margin-top:40px; }
+.stat { text-align:center; }
+.stat-num { font-family:'Bebas Neue', sans-serif; font-size:48px; color:var(--accent-glow); line-height:1; }
+.stat-label { color:var(--text-dim); font-size:13px; text-transform:uppercase; letter-spacing:0.1em; }
+
+.btn {
+  display:inline-flex; align-items:center; gap:10px;
+  padding:14px 28px; border-radius:8px; border:none; cursor:pointer;
+  font-family:inherit; font-weight:600; font-size:15px; transition:all 0.2s;
+}
+.btn-primary {
+  background:linear-gradient(135deg, var(--accent-glow), var(--accent-2));
+  color:#fff;
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(59,130,246,0.4); }
+.btn-ghost {
+  background:transparent; border:1px solid var(--border); color:var(--text);
+}
+.btn-ghost:hover { border-color:var(--accent-glow); color:var(--accent-glow); }
+.btn-row { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+/* Sections */
+section { padding:80px 24px; }
+.container { max-width:1200px; margin:0 auto; }
+.section-head { text-align:center; margin-bottom:60px; }
+.section-num {
+  font-family:'Bebas Neue', sans-serif; color:var(--accent-glow); font-size:18px;
+  letter-spacing:0.2em; margin-bottom:8px;
+}
+.section-title {
+  font-family:'Bebas Neue', sans-serif; font-size:clamp(36px, 6vw, 64px);
+  line-height:1; margin-bottom:16px;
+}
+.section-sub { color:var(--text-dim); max-width:600px; margin:0 auto; }
+
+/* Lesson cards */
+.lesson-card {
+  background:var(--bg-2); border:1px solid var(--border); border-radius:20px;
+  padding:36px; margin-bottom:24px; transition:border-color 0.3s;
+}
+.lesson-card:hover { border-color:var(--accent); }
+.lesson-header {
+  display:flex; align-items:center; gap:16px; margin-bottom:20px;
+  cursor:pointer;
+}
+.lesson-icon {
+  width:48px; height:48px; border-radius:12px;
+  background:linear-gradient(135deg, var(--accent-glow), var(--accent-2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; flex-shrink:0;
+}
+.lesson-title { font-family:'Bebas Neue', sans-serif; font-size:32px; flex:1; }
+.lesson-toggle { color:var(--accent-glow); font-size:24px; transition:transform 0.3s; }
+.lesson-card.open .lesson-toggle { transform:rotate(45deg); }
+.lesson-body { display:none; padding-top:20px; border-top:1px solid var(--border); }
+.lesson-card.open .lesson-body { display:block; }
+
+/* Shot Size Cards */
+.shot-grid {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:16px; margin-top:24px;
+}
+.shot-card {
+  background:var(--bg-3); border:1px solid var(--border); border-radius:14px;
+  padding:24px; text-align:center; transition:all 0.3s;
+}
+.shot-card:hover { transform:translateY(-4px); border-color:var(--accent); }
+.shot-visual {
+  width:100%; aspect-ratio:16/9; background:var(--bg);
+  border-radius:8px; margin-bottom:16px; position:relative; overflow:hidden;
+  border:1px solid var(--border);
+}
+.shot-frame {
+  position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+  background:linear-gradient(180deg, var(--accent-glow), var(--accent-2));
+  border-radius:50% 50% 0 0;
+}
+.shot-name { font-family:'Bebas Neue', sans-serif; font-size:22px; color:var(--accent-glow); margin-bottom:6px; }
+.shot-desc { font-size:13px; color:var(--text-dim); }
+
+/* Dutch Angle Simulator */
+.simulator {
+  background:var(--bg-2); border:1px solid var(--border); border-radius:20px;
+  padding:36px; margin-top:24px;
+}
+.sim-title { font-family:'Bebas Neue', sans-serif; font-size:24px; margin-bottom:20px; color:var(--accent-glow); }
+.sim-stage {
+  width:100%; aspect-ratio:16/9; background:linear-gradient(180deg,#0f1827,#050810);
+  border-radius:14px; overflow:hidden; position:relative; margin-bottom:20px;
+  border:1px solid var(--border);
+}
+.sim-scene {
+  position:absolute; inset:0; transition:transform 0.3s;
+  display:flex; align-items:flex-end; justify-content:center;
+}
+.sim-floor {
+  position:absolute; bottom:0; left:0; right:0; height:30%;
+  background:linear-gradient(180deg, #1e2a45, #0f1827);
+}
+.sim-building {
+  position:absolute; bottom:30%; left:25%; width:50px; height:40%;
+  background:linear-gradient(180deg, #2a3a5a, #1a2438);
+  border-top:2px solid var(--accent-glow);
+}
+.sim-building.b2 { left:65%; height:55%; }
+.sim-building.b3 { left:10%; height:30%; }
+.sim-character {
+  position:absolute; bottom:30%; left:50%; transform:translateX(-50%);
+  width:30px; height:60px;
+  background:linear-gradient(180deg, var(--accent-glow), var(--accent-2));
+  border-radius:15px 15px 0 0;
+}
+.sim-controls { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.sim-control label { display:block; font-size:13px; color:var(--text-dim); margin-bottom:8px; }
+.sim-control input[type=range] { width:100%; accent-color:var(--accent-glow); }
+.sim-value { color:var(--accent-glow); font-weight:700; }
+.sim-feeling {
+  margin-top:20px; padding:16px; background:var(--bg-3); border-radius:10px;
+  border-left:3px solid var(--accent-glow); font-size:14px;
+}
+
+/* Quiz */
+.quiz-container {
+  background:var(--bg-2); border:1px solid var(--border); border-radius:20px;
+  padding:36px; max-width:800px; margin:0 auto;
+}
+.quiz-progress {
+  height:6px; background:var(--bg-3); border-radius:3px; overflow:hidden;
+  margin-bottom:24px;
+}
+.quiz-progress-bar {
+  height:100%; background:linear-gradient(90deg, var(--accent-glow), var(--accent-2));
+  width:0; transition:width 0.4s;
+}
+.quiz-question-num { color:var(--text-dim); font-size:13px; margin-bottom:8px; letter-spacing:0.1em; }
+.quiz-question {
+  font-size:22px; font-weight:600; margin-bottom:24px; line-height:1.4;
+}
+.quiz-options { display:flex; flex-direction:column; gap:12px; }
+.quiz-option {
+  background:var(--bg-3); border:2px solid var(--border); border-radius:12px;
+  padding:18px 20px; cursor:pointer; transition:all 0.2s;
+  display:flex; align-items:center; gap:14px;
+  font-family:inherit; color:var(--text); font-size:15px; text-align:left;
+}
+.quiz-option:hover:not(:disabled) { border-color:var(--accent-glow); background:var(--bg-2); }
+.quiz-option-letter {
+  width:32px; height:32px; border-radius:8px; background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; flex-shrink:0;
+}
+.quiz-option.correct { border-color:var(--success); background:rgba(74,222,128,0.1); }
+.quiz-option.correct .quiz-option-letter { background:var(--success); color:#000; }
+.quiz-option.wrong { border-color:var(--error); background:rgba(248,113,113,0.1); }
+.quiz-option.wrong .quiz-option-letter { background:var(--error); color:#000; }
+.quiz-explanation {
+  margin-top:20px; padding:16px; background:var(--bg-3); border-radius:10px;
+  border-left:3px solid var(--accent-glow); font-size:14px; display:none;
+}
+.quiz-explanation.show { display:block; }
+.quiz-actions { display:flex; justify-content:space-between; align-items:center; margin-top:24px; }
+
+/* Match Game */
+.match-game {
+  background:var(--bg-2); border:1px solid var(--border); border-radius:20px;
+  padding:36px;
+}
+.match-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:24px; }
+.match-col h4 { font-family:'Bebas Neue', sans-serif; font-size:22px; margin-bottom:14px; color:var(--accent-glow); }
+.match-item {
+  background:var(--bg-3); border:2px solid var(--border); border-radius:10px;
+  padding:14px 16px; margin-bottom:10px; cursor:pointer; transition:all 0.2s;
+  font-size:14px; user-select:none;
+}
+.match-item:hover { border-color:var(--accent-glow); }
+.match-item.selected { border-color:var(--accent-glow); background:rgba(59,130,246,0.12); }
+.match-item.matched { opacity:0.4; pointer-events:none; border-color:var(--success); }
+.match-status { text-align:center; margin-top:24px; color:var(--text-dim); font-size:14px; }
+.match-status .pair-count { color:var(--accent-glow); font-weight:700; }
+
+/* Final */
+.final-card {
+  background:linear-gradient(135deg, rgba(59,130,246,0.12), rgba(29,78,216,0.06));
+  border:1px solid var(--accent); border-radius:24px;
+  padding:60px 40px; text-align:center;
+}
+.final-score { font-family:'Bebas Neue', sans-serif; font-size:120px; line-height:1; color:var(--accent-glow); }
+.final-rank { font-size:24px; font-weight:600; margin-bottom:16px; }
+.final-msg { color:var(--text-dim); max-width:500px; margin:0 auto 30px; }
+
+/* Color theory grid */
+.color-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-top:20px; }
+.color-card { padding:20px; border-radius:12px; text-align:center; cursor:pointer; transition:transform 0.2s; }
+.color-card:hover { transform:scale(1.05); }
+.color-name { font-family:'Bebas Neue', sans-serif; font-size:20px; }
+.color-mood { font-size:12px; opacity:0.85; margin-top:4px; }
+
+/* Cut animation demo */
+.cut-demo {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+  gap:16px; margin-top:24px;
+}
+.cut-card {
+  background:var(--bg-3); border:1px solid var(--border); border-radius:14px;
+  padding:20px; cursor:pointer; transition:all 0.2s;
+}
+.cut-card:hover { border-color:var(--accent-glow); }
+.cut-name { font-family:'Bebas Neue', sans-serif; font-size:20px; color:var(--accent-glow); margin-bottom:8px; }
+.cut-when { font-size:13px; color:var(--text-dim); margin-bottom:14px; }
+.cut-anim {
+  width:100%; height:60px; background:var(--bg);
+  border-radius:8px; position:relative; overflow:hidden;
+}
+.cut-anim::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg, transparent 50%, var(--accent-glow) 50%);
+  background-size:8px 8px;
+  animation:cutSlide 2s linear infinite paused;
+}
+.cut-card:hover .cut-anim::before { animation-play-state:running; }
+@keyframes cutSlide { 0%{background-position:0 0;} 100%{background-position:200% 0;} }
+
+/* Footer */
+footer {
+  padding:60px 24px 40px; text-align:center; border-top:1px solid var(--border);
+  color:var(--text-dim); font-size:13px;
+}
+footer a { color:var(--accent-glow); text-decoration:none; }
+
+@media (max-width:768px) {
+  .nav-links { display:none; }
+  .match-grid { grid-template-columns:1fr; }
+  .sim-controls { grid-template-columns:1fr; }
+}
+
+.scroll-fade { opacity:0; transform:translateY(30px); transition:all 0.6s; }
+.scroll-fade.in { opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">CINEMA·LAB</div>
+  <div class="nav-links">
+    <a href="#lesson1">Cỡ Cảnh</a>
+    <a href="#lesson2">Góc Máy</a>
+    <a href="#lesson3">Cuts</a>
+    <a href="#match">Ghép Cặp</a>
+    <a href="#quiz">Quiz</a>
+  </div>
+  <div class="score-badge" id="topScore">⭐ 0 điểm</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <span class="hero-tag">Interactive Learning · Vietnamese</span>
+    <h1>NGÔN NGỮ<br>ĐIỆN ẢNH</h1>
+    <p>Học cách "đọc" 1 cảnh quay như đạo diễn — qua bài tập tương tác, simulator góc nghiêng, và quiz có chấm điểm. 12 nguồn tài liệu được tổng hợp lại thành 1 lộ trình duy nhất.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="document.getElementById('lesson1').scrollIntoView()">▶ Bắt đầu học</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('quiz').scrollIntoView()">Làm quiz luôn</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">Cỡ cảnh</div></div>
+      <div class="stat"><div class="stat-num">5</div><div class="stat-label">Góc máy</div></div>
+      <div class="stat"><div class="stat-num">10</div><div class="stat-label">Kiểu cut</div></div>
+      <div class="stat"><div class="stat-num">12</div><div class="stat-label">Câu hỏi</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LESSON 1: SHOT SIZES -->
+<section id="lesson1" class="container">
+  <div class="section-head scroll-fade">
+    <div class="section-num">BÀI 01 · FUNDAMENTAL</div>
+    <h2 class="section-title">Cỡ Cảnh — Shot Sizes</h2>
+    <p class="section-sub">Shot = Từ · Scene = Câu · Sequence = Đoạn. Mỗi cỡ cảnh là 1 "công cụ" với mục đích riêng.</p>
+  </div>
+
+  <div class="lesson-card open scroll-fade">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <div class="lesson-icon">📐</div>
+      <div class="lesson-title">6 Cỡ Cảnh Cơ Bản</div>
+      <div class="lesson-toggle">+</div>
+    </div>
+    <div class="lesson-body">
+      <p style="color:var(--text-dim); margin-bottom:20px;">Hover từng card để xem mô tả. Một bộ phim hấp dẫn = phối hợp nhiều cỡ cảnh, không bao giờ giữ duy nhất 1 cỡ.</p>
+      <div class="shot-grid">
+        <div class="shot-card">
+          <div class="shot-visual">
+            <div class="shot-frame" style="width:8px; height:18%;"></div>
+          </div>
+          <div class="shot-name">Aerial / Establishing</div>
+          <div class="shot-desc">Toàn cảnh — set địa điểm + thời gian</div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-visual">
+            <div class="shot-frame" style="width:14px; height:35%;"></div>
+          </div>
+          <div class="shot-name">Long Shot</div>
+          <div class="shot-desc">Vị trí nhân vật trong không gian. Phải có chuyển động.</div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-visual">
+            <div class="shot-frame" style="width:30px; height:55%;"></div>
+          </div>
+          <div class="shot-name">Medium Shot</div>
+          <div class="shot-desc">Eo → đỉnh đầu. Đối thoại 2-3 người.</div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-visual">
+            <div class="shot-frame" style="width:60px; height:75%;"></div>
+          </div>
+          <div class="shot-name">Close-up</div>
+          <div class="shot-desc">Vai → đỉnh đầu. Diễn nội tâm, biểu cảm.</div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-visual">
+            <div class="shot-frame" style="width:90px; height:90%;"></div>
+          </div>
+          <div class="shot-name">Extreme Close-up</div>
+          <div class="shot-desc">Đặc tả 1 chi tiết: mắt, tay, đạo cụ.</div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-visual" style="background:linear-gradient(135deg, #0f1827, var(--accent-2));">
+            <div class="shot-frame" style="width:50%; height:60%; background:rgba(0,0,0,0.6); border-radius:8px;"></div>
+          </div>
+          <div class="shot-name">Insert / Cutaway</div>
+          <div class="shot-desc">Insert: nhấn hành động/đạo cụ · Cutaway: phản ứng nhân vật phụ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LESSON 2: CAMERA ANGLES + DUTCH SIMULATOR -->
+<section id="lesson2" class="container">
+  <div class="section-head scroll-fade">
+    <div class="section-num">BÀI 02 · EMOTIONAL TOOL</div>
+    <h2 class="section-title">Góc Máy & Dutch Angle</h2>
+    <p class="section-sub">Người xem cảm nhận góc máy một cách <strong>vô thức</strong> — chọn góc = chọn cảm xúc. Thử simulator bên dưới để cảm nhận.</p>
+  </div>
+
+  <div class="simulator scroll-fade">
+    <div class="sim-title">🎥 Dutch Angle Simulator — Trải nghiệm trực tiếp</div>
+    <div class="sim-stage">
+      <div class="sim-scene" id="simScene">
+        <div class="sim-floor"></div>
+        <div class="sim-building b3"></div>
+        <div class="sim-building"></div>
+        <div class="sim-building b2"></div>
+        <div class="sim-character"></div>
+      </div>
+    </div>
+    <div class="sim-controls">
+      <div class="sim-control">
+        <label>Độ nghiêng (Dutch tilt): <span class="sim-value" id="tiltVal">0°</span></label>
+        <input type="range" id="tiltSlider" min="-45" max="45" value="0">
+      </div>
+      <div class="sim-control">
+        <label>Camera level (cao/thấp): <span class="sim-value" id="levelVal">Eye Level</span></label>
+        <input type="range" id="levelSlider" min="-30" max="30" value="0">
+      </div>
+    </div>
+    <div class="sim-feeling" id="simFeeling">
+      <strong>Eye Level — Trung tính</strong> · Camera ngang tầm mắt nhân vật. Không tạo cảm xúc đặc biệt — phù hợp cảnh diễn giải, cung cấp thông tin.
+    </div>
+  </div>
+
+  <div style="margin-top:40px;">
+    <div class="lesson-card scroll-fade">
+      <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="lesson-icon">🎯</div>
+        <div class="lesson-title">5 Góc Máy Chính</div>
+        <div class="lesson-toggle">+</div>
+      </div>
+      <div class="lesson-body">
+        <div class="shot-grid">
+          <div class="shot-card"><div class="shot-name">Eye Level</div><div class="shot-desc">Trung tính. Ngang tầm mắt. Cảnh diễn giải, cung cấp thông tin.</div></div>
+          <div class="shot-card"><div class="shot-name">Low Angle</div><div class="shot-desc">Camera thấp nhìn lên. Mạnh mẽ, áp đảo, người thắng thế.</div></div>
+          <div class="shot-card"><div class="shot-name">High Angle</div><div class="shot-desc">Camera cao nhìn xuống. Yếu đuối, bị áp đảo, bị theo dõi.</div></div>
+          <div class="shot-card" style="border-color:var(--accent-glow);"><div class="shot-name" style="color:var(--accent-2);">⭐ Dutch Angle</div><div class="shot-desc">Nghiêng trục X. Mất cân bằng, bất an, "something wrong". 15-25° là khoảng chuẩn.</div></div>
+          <div class="shot-card"><div class="shot-name">P.O.V</div><div class="shot-desc">Ngôi 1. Khán giả thấy đúng những gì nhân vật thấy. Cao trào cảm xúc.</div></div>
+        </div>
+        <div style="margin-top:24px; padding:20px; background:var(--bg-3); border-radius:12px; border-left:3px solid var(--accent-glow);">
+          <strong style="color:var(--accent-glow);">🎬 Quy tắc 3 bước cho Dutch Angle (StudioBinder)</strong>
+          <ol style="margin:12px 0 0 20px; color:var(--text-dim);">
+            <li><strong>Identify</strong> — Đọc kịch bản, đánh dấu khoảnh khắc "wrong/unsettling".</li>
+            <li><strong>Consider</strong> — Note vào shot list khi build cảnh.</li>
+            <li><strong>Enhance</strong> — Tinh chỉnh: độ nghiêng, camera level, lens, depth of field.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LESSON 3: CUTS -->
+<section id="lesson3" class="container">
+  <div class="section-head scroll-fade">
+    <div class="section-num">BÀI 03 · EDITING</div>
+    <h2 class="section-title">Cut & Transition</h2>
+    <p class="section-sub">10 kiểu cut phổ biến. Hover để thấy animation minh họa.</p>
+  </div>
+
+  <div class="cut-demo scroll-fade">
+    <div class="cut-card"><div class="cut-name">Cut in Action</div><div class="cut-when">Cut dựa vào hành động — long shot → close-up khi nhân vật quay mặt. Smooth nhờ mắt đi theo hành động.</div><div class="cut-anim"></div></div>
+    <div class="cut-card"><div class="cut-name">Cut Away</div><div class="cut-when">A → B → A. Đối đáp 2 chủ thể, suy nghĩ trong đầu, 2 sự việc song song.</div><div class="cut-anim"></div></div>
+    <div class="cut-card"><div class="cut-name">Jump Cut</div><div class="cut-when">Nhảy cảnh trong cùng khung hình. Thời gian trôi, nhịp gấp, lặp lại. YouTuber/action hay xài.</div><div class="cut-anim"></div></div>
+    <div class="cut-card"><div class="cut-name">Match Cut</div><div class="cut-when">2 cảnh nối bằng hành động chung — thế giới khác. Transition giữa các thế giới.</div><div class="cut-anim"></div></div>
+    <div class="cut-card"><div class="cut-name">Fade In/Out</div><div class="cut-when">Cảnh tan dần / xuất hiện dần. Kết thúc 1 giai đoạn, cảm giác hoàng hôn.</div><div class="cut-anim"></div></div>
+    <div class="cut-card"><div class="cut-name">Dissolve</div><div class="cut-when">Cảnh A xuất hiện trong cảnh B. Thể hiện mối liên kết giữa 2 cảnh.</div><div class="cut-anim"></div></div>
+    <div class="cut-card"><div class="cut-name">Smash Cut</div><div class="cut-when">Khốc liệt ↔ bình yên đột ngột. Hiệu ứng "mới ngày nào".</div><div class="cut-anim"></div></div>
+    <div class="cut-card"><div class="cut-name">Invisible Cut</div><div class="cut-when">Giấu cut sau bóng tối, cánh cửa, vật che. Long take giả lập.</div><div class="cut-anim"></div></div>
+    <div class="cut-card"><div class="cut-name">L Cut</div><div class="cut-when">Audio cảnh trước kéo sang cảnh sau. Mắt nhìn theo âm thanh.</div><div class="cut-anim"></div></div>
+    <div class="cut-card"><div class="cut-name">J Cut</div><div class="cut-when">Audio cảnh sau xuất hiện trước hình. Mắt tìm nguồn âm thanh.</div><div class="cut-anim"></div></div>
+  </div>
+</section>
+
+<!-- COLOR THEORY -->
+<section class="container">
+  <div class="section-head scroll-fade">
+    <div class="section-num">BÀI 04 · MOOD</div>
+    <h2 class="section-title">Tâm Lý Học Màu Sắc</h2>
+    <p class="section-sub">Click để xem cảm xúc gắn với từng màu.</p>
+  </div>
+  <div class="color-grid scroll-fade">
+    <div class="color-card" style="background:linear-gradient(135deg,#dc2626,#7f1d1d); color:#fff;" onclick="alert('ĐỎ — Tăng huyết áp, kích động, đam mê, sợ hãi (Sixth Sense) HOẶC hy vọng/gợi cảm (Pleasantville)')"><div class="color-name">Đỏ</div><div class="color-mood">Đam mê · Sợ hãi · Bạo lực</div></div>
+    <div class="color-card" style="background:linear-gradient(135deg,#2563eb,#1e3a8a); color:#fff;" onclick="alert('XANH DƯƠNG — Dịu, bình yên, lạnh, xa cách. The Matrix dùng Mono-blue cho hiệu ứng lulling')"><div class="color-name">Xanh dương</div><div class="color-mood">Bình yên · Xa cách</div></div>
+    <div class="color-card" style="background:linear-gradient(135deg,#16a34a,#14532d); color:#fff;" onclick="alert('XANH LÁ — Tự nhiên, năng động, tươi trẻ. The Matrix dùng để biểu đạt thế giới ảo lulling')"><div class="color-name">Xanh lá</div><div class="color-mood">Năng động · Ảo</div></div>
+    <div class="color-card" style="background:linear-gradient(135deg,#f59e0b,#92400e); color:#000;" onclick="alert('CAM — Hung hăng, ấm áp. Phối với xanh dương (Complementary) là công thức blockbuster: Mad Max Fury Road, Transformers')"><div class="color-name">Cam</div><div class="color-mood">Hung hăng · Ấm</div></div>
+    <div class="color-card" style="background:linear-gradient(135deg,#a855f7,#581c87); color:#fff;" onclick="alert('TÍM — Bí ẩn, hoàng tộc, siêu nhiên. Often dùng trong fantasy/sci-fi')"><div class="color-name">Tím</div><div class="color-mood">Bí ẩn · Siêu nhiên</div></div>
+    <div class="color-card" style="background:linear-gradient(135deg,#facc15,#854d0e); color:#000;" onclick="alert('VÀNG — Hạnh phúc, hoài niệm, vinh quang. Days of Heaven dùng golden glow cho thiên đường đã mất')"><div class="color-name">Vàng</div><div class="color-mood">Hạnh phúc · Hoài niệm</div></div>
+  </div>
+</section>
+
+<!-- MATCH GAME -->
+<section id="match" class="container">
+  <div class="section-head scroll-fade">
+    <div class="section-num">BÀI TẬP 01 · MATCHING</div>
+    <h2 class="section-title">Ghép Cặp Khái Niệm</h2>
+    <p class="section-sub">Click 1 thuật ngữ bên trái, rồi click định nghĩa đúng bên phải. +10 điểm/cặp.</p>
+  </div>
+
+  <div class="match-game scroll-fade">
+    <div class="match-grid">
+      <div class="match-col">
+        <h4>Thuật Ngữ</h4>
+        <div id="matchLeft"></div>
+      </div>
+      <div class="match-col">
+        <h4>Định Nghĩa</h4>
+        <div id="matchRight"></div>
+      </div>
+    </div>
+    <div class="match-status">Đã ghép: <span class="pair-count" id="pairCount">0</span> / 6 cặp</div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="container">
+  <div class="section-head scroll-fade">
+    <div class="section-num">BÀI TẬP 02 · QUIZ</div>
+    <h2 class="section-title">Kiểm Tra Kiến Thức</h2>
+    <p class="section-sub">12 câu hỏi · Mỗi câu đúng = +10 điểm · Có giải thích sau mỗi đáp án.</p>
+  </div>
+
+  <div class="quiz-container scroll-fade">
+    <div class="quiz-progress"><div class="quiz-progress-bar" id="quizBar"></div></div>
+    <div class="quiz-question-num" id="quizNum">CÂU HỎI 1 / 12</div>
+    <div class="quiz-question" id="quizQ">Loading...</div>
+    <div class="quiz-options" id="quizOpts"></div>
+    <div class="quiz-explanation" id="quizExp"></div>
+    <div class="quiz-actions">
+      <span style="color:var(--text-dim); font-size:14px;">Điểm hiện tại: <strong id="quizScore" style="color:var(--accent-glow);">0</strong></span>
+      <button class="btn btn-primary" id="quizNext" onclick="nextQuiz()" style="display:none;">Câu tiếp →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="container">
+  <div class="final-card scroll-fade" id="finalCard">
+    <div class="final-score" id="finalScore">0</div>
+    <div class="final-rank" id="finalRank">Hãy bắt đầu học để mở khóa rank!</div>
+    <div class="final-msg" id="finalMsg">Hoàn thành các bài tập để xem rank đạo diễn của bạn — từ Newbie Creator đến Cinema Master.</div>
+    <button class="btn btn-primary" onclick="resetAll()">↻ Làm lại từ đầu</button>
+  </div>
+</section>
+
+<footer>
+  <p>📚 Tổng hợp từ 12 nguồn: StudioBinder · Adobe · Artlist · Film Army · iDesign · M&M Communications · Bsquarevisuals và các nguồn khác.</p>
+  <p style="margin-top:8px;">Made with ☕ for Vietnamese creators · <a href="#lesson1">Quay lên đầu</a></p>
+</footer>
+
+<script>
+let totalScore = 0;
+function addScore(n) {
+  totalScore += n;
+  document.getElementById('topScore').textContent = '⭐ ' + totalScore + ' điểm';
+  document.getElementById('quizScore').textContent = totalScore;
+  document.getElementById('finalScore').textContent = totalScore;
+  updateRank();
+}
+function updateRank() {
+  const r = document.getElementById('finalRank');
+  const m = document.getElementById('finalMsg');
+  if (totalScore === 0) { r.textContent = 'Hãy bắt đầu học!'; m.textContent = 'Hoàn thành các bài tập để xem rank.'; }
+  else if (totalScore < 50) { r.textContent = '🎬 Newbie Creator'; m.textContent = 'Đã bắt đầu hành trình. Cố lên!'; }
+  else if (totalScore < 100) { r.textContent = '📹 Junior Filmmaker'; m.textContent = 'Đã nắm được cơ bản. Tiếp tục thử thách bản thân!'; }
+  else if (totalScore < 150) { r.textContent = '🎯 Director Apprentice'; m.textContent = 'Bạn đang đi đúng hướng. Cinematography vẫy gọi!'; }
+  else if (totalScore < 180) { r.textContent = '⭐ Cinematographer'; m.textContent = 'Tay chơi rồi! Đã có thể đi quay TVC, MV.'; }
+  else { r.textContent = '👑 CINEMA MASTER'; m.textContent = 'Đã làm chủ ngôn ngữ điện ảnh. Roger Deakins approves.'; }
+}
+
+const tilt = document.getElementById('tiltSlider');
+const level = document.getElementById('levelSlider');
+const scene = document.getElementById('simScene');
+const tiltVal = document.getElementById('tiltVal');
+const levelVal = document.getElementById('levelVal');
+const feeling = document.getElementById('simFeeling');
+
+function updateSim() {
+  const t = parseInt(tilt.value);
+  const l = parseInt(level.value);
+  scene.style.transform = `rotate(${t}deg) translateY(${-l * 0.5}px) scale(${1 + Math.abs(t)/200})`;
+  tiltVal.textContent = t + '°';
+  let levelText = 'Eye Level';
+  if (l < -10) levelText = 'High Angle';
+  if (l > 10) levelText = 'Low Angle';
+  levelVal.textContent = levelText;
+
+  let title, desc;
+  const absT = Math.abs(t);
+  if (absT < 5 && Math.abs(l) < 10) {
+    title = '😐 Eye Level — Trung tính';
+    desc = 'Camera ngang tầm mắt. Không tạo cảm xúc đặc biệt — phù hợp cảnh diễn giải, cung cấp thông tin.';
+  } else if (absT < 5 && l > 10) {
+    title = '💪 Low Angle — Áp đảo';
+    desc = 'Camera thấp nhìn lên. Chủ thể trông mạnh mẽ, to lớn, đe dọa. Dùng cho người THẮNG thế.';
+  } else if (absT < 5 && l < -10) {
+    title = '😰 High Angle — Yếu thế';
+    desc = 'Camera cao nhìn xuống. Chủ thể nhỏ bé, yếu đuối, bị áp đảo, bị theo dõi.';
+  } else if (absT >= 5 && absT < 15) {
+    title = '🤔 Dutch nhẹ — Khó chịu nhẹ';
+    desc = 'Bắt đầu cảm giác "có gì đó không ổn". Hợp với cảnh suy tư, mơ hồ.';
+  } else if (absT >= 15 && absT < 30) {
+    title = '⚡ Dutch chuẩn — Bất an rõ rệt';
+    desc = 'Khoảng nghiêng được khuyến nghị (15-25°). Mất cân bằng, kịch tính. Mission Impossible dùng mức này.';
+  } else {
+    title = '🌪️ Dutch cực đoan — Hỗn loạn';
+    desc = 'Đẩy đến cực hạn. Phim Ròm dùng 99% Dutch để tạo cảm giác bấp bênh xuyên suốt. Nguy cơ "Dutch Overdose"!';
+  }
+  feeling.innerHTML = `<strong>${title}</strong> · ${desc}`;
+}
+tilt.addEventListener('input', updateSim);
+level.addEventListener('input', updateSim);
+
+const matchPairs = [
+  { term: 'Long Shot', def: 'Cho biết vị trí nhân vật trong không gian, phải có chuyển động' },
+  { term: 'Dutch Angle', def: 'Camera nghiêng trục X, tạo cảm giác "something wrong"' },
+  { term: 'Insert Shot', def: 'Nhấn mạnh hành động/đạo cụ quan trọng cho cốt truyện' },
+  { term: 'P.O.V', def: 'Camera mô phỏng ánh nhìn ngôi 1 của nhân vật' },
+  { term: 'Match Cut', def: '2 cảnh nối bằng hành động chung — chuyển giữa các thế giới' },
+  { term: 'Low Angle', def: 'Camera thấp chỉa lên — tạo cảm giác mạnh mẽ, áp đảo' }
+];
+let selectedLeft = null, selectedRight = null, matchedCount = 0;
+
+function shuffle(a) { return a.sort(()=>Math.random()-0.5); }
+function buildMatch() {
+  const left = document.getElementById('matchLeft');
+  const right = document.getElementById('matchRight');
+  left.innerHTML = '';
+  right.innerHTML = '';
+  shuffle([...matchPairs]).forEach((p) => {
+    const item = document.createElement('div');
+    item.className = 'match-item';
+    item.dataset.pair = p.term;
+    item.dataset.side = 'left';
+    item.textContent = p.term;
+    item.onclick = () => selectMatch(item, 'left');
+    left.appendChild(item);
+  });
+  shuffle([...matchPairs]).forEach((p) => {
+    const item = document.createElement('div');
+    item.className = 'match-item';
+    item.dataset.pair = p.term;
+    item.dataset.side = 'right';
+    item.textContent = p.def;
+    item.onclick = () => selectMatch(item, 'right');
+    right.appendChild(item);
+  });
+}
+function selectMatch(el, side) {
+  if (el.classList.contains('matched')) return;
+  document.querySelectorAll('.match-item.selected').forEach(x => {
+    if (x.dataset.side === side) x.classList.remove('selected');
+  });
+  el.classList.add('selected');
+  if (side==='left') selectedLeft = el; else selectedRight = el;
+
+  if (selectedLeft && selectedRight) {
+    if (selectedLeft.dataset.pair === selectedRight.dataset.pair) {
+      selectedLeft.classList.add('matched'); selectedLeft.classList.remove('selected');
+      selectedRight.classList.add('matched'); selectedRight.classList.remove('selected');
+      matchedCount++;
+      document.getElementById('pairCount').textContent = matchedCount;
+      addScore(10);
+      if (matchedCount === matchPairs.length) {
+        setTimeout(()=>alert('🎉 Hoàn thành ghép cặp! +60 điểm'), 200);
+      }
+      selectedLeft = null; selectedRight = null;
+    } else {
+      const l = selectedLeft, r = selectedRight;
+      setTimeout(()=>{
+        l.classList.remove('selected');
+        r.classList.remove('selected');
+      }, 600);
+      selectedLeft = null; selectedRight = null;
+    }
+  }
+}
+
+const quizData = [
+  {
+    q: 'Khi muốn cho khán giả biết "câu chuyện diễn ra ở đâu, khi nào" — bạn dùng cỡ cảnh nào?',
+    opts: ['Close-up', 'Aerial / Establishing Shot', 'Medium Shot', 'Insert Shot'],
+    correct: 1,
+    exp: 'Aerial/Establishing Shot là cỡ cảnh mở đầu để set bối cảnh: thành phố nào, kiến trúc nào, ban ngày hay đêm.'
+  },
+  {
+    q: 'Đặc trưng QUAN TRỌNG của Long Shot là gì?',
+    opts: ['Phải có chuyển động (của nhân vật hoặc camera)', 'Phải có nhiều người', 'Phải quay ban ngày', 'Phải quay từ trên cao'],
+    correct: 0,
+    exp: 'Vì Long Shot ở xa nên cảm xúc khó truyền tải — phải có chuyển động để tận dụng lợi thế "phim # ảnh tĩnh".'
+  },
+  {
+    q: 'Insert Shot và Cutaway Shot khác nhau ở điểm nào?',
+    opts: [
+      'Insert quay máy ảnh, Cutaway quay điện thoại',
+      'Insert nhấn hành động/đạo cụ quan trọng cho cốt truyện; Cutaway mô tả phản ứng nhân vật phụ',
+      'Không có khác biệt',
+      'Insert chỉ dùng phim ngắn'
+    ],
+    correct: 1,
+    exp: 'Insert = nhấn vào chi tiết quan trọng cho diễn biến chính. Cutaway = phản ứng/thế giới xung quanh, không phải trung tâm.'
+  },
+  {
+    q: 'Trong cảnh Joker thẩm vấn ở The Dark Knight, Batman luôn được quay Low Angle. Tại sao?',
+    opts: [
+      'Để Batman trông mạnh mẽ vì anh thắng',
+      'Đây là cách "đánh lừa" — Low Angle thường dành cho người thắng thế nhưng Joker mới đang thắng tinh thần. Tạo nghịch lý cảm xúc',
+      'Vì kỹ thuật này dễ quay nhất',
+      'Vì Joker yêu cầu'
+    ],
+    correct: 1,
+    exp: 'Đạo diễn dùng góc máy "ngược chiều" để khán giả vô thức cảm nhận sự bất lực của Batman — bài học về tầng nghĩa "ai đang thắng".'
+  },
+  {
+    q: 'Dutch Angle có nguồn gốc từ đâu?',
+    opts: [
+      'Hà Lan thế kỷ 19',
+      'German Expressionism đầu thế kỷ 20 (1910-1930) — "Dutch" là biến âm của "Deutsch"',
+      'Hollywood thập niên 1980',
+      'Phong trào New Wave Pháp'
+    ],
+    correct: 1,
+    exp: 'Phong trào điện ảnh Đức (German Expressionism) đầu thế kỷ 20. "Dutch" trong tiếng Anh là biến âm của "Deutsch" = tiếng Đức.'
+  },
+  {
+    q: 'Theo StudioBinder, độ nghiêng Dutch Angle "chuẩn" là bao nhiêu?',
+    opts: ['5-10°', '15-25°', '45-60°', '90°'],
+    correct: 1,
+    exp: '15-25° là khoảng được khuyến nghị — đủ tạo bất an mà chưa gây "Dutch Overdose" làm rối khán giả.'
+  },
+  {
+    q: 'Quy trình 3 bước áp dụng Dutch Angle theo thứ tự đúng là?',
+    opts: [
+      'Quay → Edit → Export',
+      'Identify → Consider → Enhance (nhận diện khoảnh khắc → note vào shot list → tinh chỉnh kỹ thuật)',
+      'Light → Sound → Color',
+      'Pre → Pro → Post'
+    ],
+    correct: 1,
+    exp: '1) Identify khoảnh khắc unsettling trong script · 2) Consider vào shot list · 3) Enhance bằng độ nghiêng, level, lens, DOF.'
+  },
+  {
+    q: 'Phim Việt Nam đầu tiên dùng Dutch Angle gần như xuyên suốt 99% là?',
+    opts: ['Đất Rừng Phương Nam', 'Ròm', 'Hai Phượng', 'Cha Cõng Con'],
+    correct: 1,
+    exp: 'Ròm (2020) — DP Nguyễn Vinh Phúc dùng góc nghiêng để mô tả cuộc sống "bấp bênh, không bằng phẳng" của tầng lớp lao động.'
+  },
+  {
+    q: 'Bảng màu Complementary (orange/blue) được dùng nhiều trong blockbuster vì?',
+    opts: [
+      'Rẻ tiền',
+      'Tương phản ấm-lạnh tạo high contrast, vibrant tension. Thường gắn với conflict (nội/ngoại)',
+      'Chỉ dùng được cho phim hành động',
+      'Là quy định của Hollywood'
+    ],
+    correct: 1,
+    exp: 'Mad Max Fury Road, Transformers, X-Men — tất cả dùng cam/xanh để tạo căng thẳng tương phản giữa ấm/lạnh.'
+  },
+  {
+    q: 'Cut nào dùng để chuyển cảnh giữa 2 thế giới khác nhau qua 1 hành động chung?',
+    opts: ['Jump Cut', 'Match Cut', 'L Cut', 'Smash Cut'],
+    correct: 1,
+    exp: 'Match Cut nối 2 cảnh bằng hành động/hình dạng chung — ví dụ kinh điển: xương ném lên trời cut sang phi thuyền (2001: Space Odyssey).'
+  },
+  {
+    q: 'Pace của YouTube so với Phim điện ảnh thì như thế nào?',
+    opts: [
+      'Chậm hơn',
+      'Nhanh hơn rất nhiều — vì phải duy trì attention và tránh drop-off',
+      'Bằng nhau',
+      'Không có quy luật'
+    ],
+    correct: 1,
+    exp: 'YouTube cần hook trong 5-10s và giữ nhịp nhanh. Phim điện ảnh khán giả đã cam kết, nhịp có thể chậm hơn để xây dựng cảm xúc.'
+  },
+  {
+    q: 'Quote nổi tiếng của Roger Deakins về cinematography là?',
+    opts: [
+      '"Dùng càng nhiều kỹ xảo càng đẹp"',
+      '"Kỹ xảo điện ảnh hay nhất không có gì nổi bật — nó chỉ đơn giản phù hợp với bộ phim bạn đang xem"',
+      '"Dutch Angle là vua"',
+      '"Cứ quay đi rồi sửa sau"'
+    ],
+    correct: 1,
+    exp: 'Less is more. Match the world. Mọi kỹ thuật phải phục vụ câu chuyện — không phải để khoe.'
+  }
+];
+
+let quizIdx = 0;
+function loadQuiz() {
+  if (quizIdx >= quizData.length) {
+    document.getElementById('quizQ').textContent = '🎉 Hoàn thành quiz!';
+    document.getElementById('quizOpts').innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-dim);">Kéo xuống xem rank cuối của bạn ↓</div>';
+    document.getElementById('quizExp').classList.remove('show');
+    document.getElementById('quizNext').style.display = 'none';
+    document.getElementById('quizBar').style.width = '100%';
+    document.getElementById('finalCard').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  const q = quizData[quizIdx];
+  document.getElementById('quizNum').textContent = `CÂU HỎI ${quizIdx+1} / ${quizData.length}`;
+  document.getElementById('quizQ').textContent = q.q;
+  document.getElementById('quizBar').style.width = ((quizIdx)/quizData.length*100) + '%';
+  const opts = document.getElementById('quizOpts');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.innerHTML = `<div class="quiz-option-letter">${String.fromCharCode(65+i)}</div><div>${opt}</div>`;
+    btn.onclick = () => answerQuiz(i, btn);
+    opts.appendChild(btn);
+  });
+  document.getElementById('quizExp').classList.remove('show');
+  document.getElementById('quizNext').style.display = 'none';
+}
+function answerQuiz(i, btn) {
+  const q = quizData[quizIdx];
+  const allOpts = document.querySelectorAll('.quiz-option');
+  allOpts.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.correct) b.classList.add('correct');
+    else if (idx === i && i !== q.correct) b.classList.add('wrong');
+  });
+  if (i === q.correct) addScore(10);
+  const exp = document.getElementById('quizExp');
+  exp.innerHTML = `<strong style="color:${i===q.correct?'var(--success)':'var(--accent-glow)'};">${i===q.correct?'✓ Chính xác!':'✗ Đáp án đúng: '+String.fromCharCode(65+q.correct)}</strong><br><br>${q.exp}`;
+  exp.classList.add('show');
+  document.getElementById('quizNext').style.display = 'block';
+}
+function nextQuiz() {
+  quizIdx++;
+  loadQuiz();
+}
+
+buildMatch();
+loadQuiz();
+updateSim();
+
+function resetAll() {
+  totalScore = 0; quizIdx = 0; matchedCount = 0; selectedLeft = null; selectedRight = null;
+  document.getElementById('topScore').textContent = '⭐ 0 điểm';
+  document.getElementById('quizScore').textContent = 0;
+  document.getElementById('finalScore').textContent = 0;
+  document.getElementById('pairCount').textContent = 0;
+  buildMatch();
+  loadQuiz();
+  updateRank();
+  document.getElementById('lesson1').scrollIntoView({behavior:'smooth'});
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.scroll-fade').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
